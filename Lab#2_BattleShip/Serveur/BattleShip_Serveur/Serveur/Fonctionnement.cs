@@ -17,7 +17,7 @@ namespace Serveur
         {
             Console.Clear();
             communicationServeur.StartListening();
-            
+
             do
             {
                 rejouer = true;
@@ -65,45 +65,64 @@ namespace Serveur
                     {
                         PrintGrilles();
 
-                        // === RÉCEPTION DU TIR DU CLIENT ===
-                        string tirClient = deSe.Deserialize(communicationServeur.ReceptionMessage(out reponse));
-                        maGrille.MettreAJourGrille(tirClient);
+                        // === TOUR DU CLIENT ===
+                        bool toucheClient;
+                        do
+                        {
+                            string tirClientMsg = deSe.Deserialize(communicationServeur.ReceptionMessage(out reponse));
+                            string[] split = tirClientMsg.Split(':');
+                            string tirClient = split[0];
+                            toucheClient = split.Length > 1 && split[1] == "true";
 
-                        PrintGrilles();
-                        Console.WriteLine($"Le client a tiré en {tirClient}");
+                            maGrille.MettreAJourGrille(tirClient);
+                            PrintGrilles();
+                            Console.WriteLine($"Le client a tiré en {tirClient}");
+
+                            if (!maGrille.ToujoursVivant())
+                            {
+                                Console.WriteLine("Dommage, vous avez perdu !");
+                                gagner = false;
+                                break;
+                            }
+                            if (toucheClient)
+                                Console.WriteLine("Le client a touché et rejoue !");
+                        } while (toucheClient && !gagner);
+
                         if (!maGrille.ToujoursVivant())
-                        {
-                            Console.WriteLine("Dommage, vous avez perdu !");
-                            gagner = false;
                             break;
-                        }
 
-                        // === TOUR DU SERVEUR : ENVOI DU TIR AU CLIENT ===
-                        Console.WriteLine("Entrez les coordonnées de votre tir (ex: A1) :");
-                        string tirServeur = Console.ReadLine();
-                        while (!grilleAttaque.Tirer(tirServeur, out error))
+                        // === TOUR DU SERVEUR ===
+                        bool touche;
+                        do
                         {
-                            Console.WriteLine($"{error}");
-                            tirServeur = Console.ReadLine();
-                        }
+                            Console.WriteLine("Entrez les coordonnées de votre tir (ex: A1) :");
+                            string tir = Console.ReadLine();
+                            while (!grilleAttaque.Tirer(tir, out error, out touche))
+                            {
+                                Console.WriteLine($"{error}");
+                                tir = Console.ReadLine();
+                            }
+                            PrintGrilles();
 
+                            communicationServeur.EnvoisMessage(deSe.Serialize($"{tir}:{touche.ToString().ToLower()}"));
 
-
-                        communicationServeur.EnvoisMessage(deSe.Serialize(tirServeur));// Envoi du tir au client
-
-                        if (grilleAttaque.bateauAdversaireMort())
-                        {
-                            Console.WriteLine("Bravo, vous avez gagné !");
-                            gagner = true;
-                            break;
-                        }
-
+                            if (grilleAttaque.bateauAdversaireMort())
+                            {
+                                Console.WriteLine("Bravo, vous avez gagné !");
+                                gagner = true;
+                                break;
+                            }
+                            if (touche)
+                                Console.WriteLine("Touché ! Vous pouvez rejouer.");
+                        } while (touche && !gagner);
                     }
-                    // Informe le client qu'il a gagné si le serveur a perdu
-                    if (!gagner)
+
+                    // Synchronisation de fin de partie
+                    if (!maGrille.ToujoursVivant())
                     {
                         communicationServeur.EnvoisMessage(deSe.Serialize("Gagné"));
                     }
+
                     // === RECEPTION DE REJOUER ===
                     string reponseClient = deSe.Deserialize(communicationServeur.ReceptionMessage(out reponse));
                     if (reponseClient == "1")
@@ -116,8 +135,6 @@ namespace Serveur
                         Console.Clear();
                         communicationServeur.StartListening();
                     }
-
-
                 }
             } while (true);
         }
@@ -130,7 +147,6 @@ namespace Serveur
             grilleAttaque.AfficherGrilleTir();
             Console.WriteLine("\nVotre grille de bateaux :");
             maGrille.AfficherMaGrilleBateau();
-            
         }
     }
 }

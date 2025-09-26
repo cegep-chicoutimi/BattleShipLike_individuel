@@ -115,8 +115,9 @@ namespace BattleShip
             return false;
         }
 
-        public bool Tirer(string coord, out string e)
+        public bool Tirer(string coord, out string e, out bool touche)
         {
+            touche = false;
             if (!ConvertirCoord(coord, out int x, out int y, out e))
                 return false;
             if (emplacement[x, y] == 'T' || emplacement[x, y] == 'X')
@@ -124,8 +125,11 @@ namespace BattleShip
                 e = "Coordonnées invalides: vous avez déjà tiré sur cette case, réessayez";
                 return false;
             }
-            if (emplacementBateau[x, y] == 'B')
+            if (emplacementBateau[x, y] == 'B') {
                 emplacement[x, y] = 'T';
+                touche = true;
+            }
+                
             else if (emplacement[x, y] == '-')
                 emplacement[x, y] = 'X';
             e = "";
