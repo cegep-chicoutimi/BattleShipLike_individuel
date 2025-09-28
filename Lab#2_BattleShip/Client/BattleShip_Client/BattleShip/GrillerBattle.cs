@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using BattleShip;
 
 namespace BattleShip
 {
@@ -13,6 +14,7 @@ namespace BattleShip
         private int lignes;
         private int colonnes;
         private string lettreDuTableau;
+        public Couleurs Couleurs { get; set; }
 
         // Nouveau constructeur avec lignes et colonnes
         public GrilleBattle(int lignes, int colonnes)
@@ -30,6 +32,7 @@ namespace BattleShip
                     emplacement[x, y] = '-';
         }
 
+        // Méthode pour convertir les coordonnées
         public bool ConvertirCoord(string coord, out int x, out int y, out string e)
         {
             x = -1;
@@ -66,6 +69,7 @@ namespace BattleShip
             return true;
         }
 
+        // Méthode pour placer un bateau
         public bool PlacerBateau(string coord, out string e)
         {
             if (string.IsNullOrWhiteSpace(coord))
@@ -106,6 +110,7 @@ namespace BattleShip
             return true;
         }
 
+        // Méthode pour vérifier si deux coordonnées sont adjacentes
         public bool SontAdjacentes(int x1, int y1, int x2, int y2)
         {
             if (x1 == x2 && (y1 == y2 + 1 || y1 == y2 - 1))
@@ -115,6 +120,7 @@ namespace BattleShip
             return false;
         }
 
+        // Méthode pour tirer
         public bool Tirer(string coord, out string e, out bool touche)
         {
             touche = false;
@@ -136,6 +142,7 @@ namespace BattleShip
             return true;
         }
 
+        // Méthode pour vérifier si le bateau adverse est mort
         public bool bateauAdversaireMort()
         {
             int count = 0;
@@ -150,6 +157,7 @@ namespace BattleShip
             return count >= 2;
         }
 
+        // Méthode pour vérifier si le bateau est toujours vivant
         public bool ToujoursVivant()
         {
             for (int i = 0; i < lignes; i++)
@@ -163,6 +171,7 @@ namespace BattleShip
             return false;
         }
 
+        // Méthode pour mettre à jour la grille après un tir
         public void MettreAJourGrille(string coord)
         {
             string e;
@@ -174,6 +183,7 @@ namespace BattleShip
                 emplacementBateau[x, y] = 'X';
         }
 
+        // Méthode pour afficher la grille des bateaux
         public void AfficherMaGrilleBateau()
         {
             Console.Write("    ");
@@ -196,7 +206,20 @@ namespace BattleShip
                 {
                     char symbole = emplacementBateau[numLigne, barreHorizontale];
                     if (symbole == '\0') symbole = '-';
+
+                    if (Couleurs != null)
+                    {
+                        if (symbole == '-')
+                            Console.ForegroundColor = Couleurs.CouleurGrilleDeBase;
+                        else if (symbole == 'X')
+                            Console.ForegroundColor = Couleurs.CouleurTirManque;
+                        else if (symbole == 'T')
+                            Console.ForegroundColor = Couleurs.CouleurTirTouche;
+                        else if (symbole == 'B')
+                            Console.ForegroundColor = Couleurs.CouleurBateau;
+                    }
                     Console.Write($" {symbole} │");
+                    Console.ResetColor();
                 }
                 Console.WriteLine();
                 if (numLigne < lignes - 1)
@@ -222,6 +245,7 @@ namespace BattleShip
             }
         }
 
+        // Méthode pour afficher la grille de tir
         public void AfficherGrilleTir()
         {
             Console.Write("    ");
@@ -243,7 +267,19 @@ namespace BattleShip
                 for (int barreHorizontale = 0; barreHorizontale < colonnes; barreHorizontale++)
                 {
                     char symbole = emplacement[numLigne, barreHorizontale];
+                    if (Couleurs != null)
+                    {
+                        if (symbole == '-')
+                            Console.ForegroundColor = Couleurs.CouleurGrilleDeBase;
+                        else if (symbole == 'X')
+                            Console.ForegroundColor = Couleurs.CouleurTirManque;
+                        else if (symbole == 'T')
+                            Console.ForegroundColor = Couleurs.CouleurTirTouche;
+                        else if (symbole == 'B')
+                            Console.ForegroundColor = Couleurs.CouleurBateau;
+                    }
                     Console.Write($" {symbole} │");
+                    Console.ResetColor();
                 }
                 Console.WriteLine();
                 if (numLigne < lignes - 1)

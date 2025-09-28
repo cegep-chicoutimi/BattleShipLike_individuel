@@ -45,6 +45,17 @@ namespace BattleShip
 
         }
 
+        public void FermerConnexion()
+        {
+            try
+            {
+                communication?.Shutdown(SocketShutdown.Both);
+                communication?.Close();
+                communicationEntrante?.Close();
+            }
+            catch { }
+        }
+
         public bool EnvoisMessage(string messageTest)
         {
 

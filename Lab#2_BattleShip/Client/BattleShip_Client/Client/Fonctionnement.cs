@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using BattleShip;
 
@@ -19,6 +20,44 @@ namespace Client
         bool gagner;
         bool demanderRejouer;
         string error;
+        private Couleurs couleurs = new Couleurs();
+        const string configPath = "config.json";
+
+        // Méthode pour charger ou choisir les couleurs pour chaque élément du jeu
+        private void ChargerOuChoisirCouleurs()
+        {
+            if (File.Exists(configPath))
+            {
+                string json = File.ReadAllText(configPath);
+                couleurs = JsonSerializer.Deserialize<Couleurs>(json);
+            }
+            else
+            {
+                Console.WriteLine("Choisissez la couleur de la grille de base :");
+                couleurs.CouleurGrilleDeBase = ChoisirCouleur();
+                Console.WriteLine("Choisissez la couleur des tirs manqués :");
+                couleurs.CouleurTirManque = ChoisirCouleur();
+                Console.WriteLine("Choisissez la couleur des tirs touchés :");
+                couleurs.CouleurTirTouche = ChoisirCouleur();
+                Console.WriteLine("Choisissez la couleur des bateaux :");
+                couleurs.CouleurBateau = ChoisirCouleur();
+                File.WriteAllText(configPath, JsonSerializer.Serialize(couleurs));
+            }
+        }
+
+        // Méthode pour choisir une couleur
+        private ConsoleColor ChoisirCouleur()
+        {
+            var couleursPossibles = Enum.GetValues(typeof(ConsoleColor)).Cast<ConsoleColor>().Where(c => c != ConsoleColor.Black).ToList();
+            for (int i = 0; i < couleursPossibles.Count; i++)
+                Console.WriteLine($"{i + 1}. {couleursPossibles[i]}");
+            int choix;
+            do
+            {
+                Console.Write("Numéro de couleur : ");
+            } while (!int.TryParse(Console.ReadLine(), out choix) || choix < 1 || choix > couleursPossibles.Count);
+            return couleursPossibles[choix - 1];
+        }
 
         public void Sequence()
         {
@@ -36,6 +75,7 @@ namespace Client
             // === BOUCLE PRINCIPALE ===
             while (rejouer)
             {
+                ChargerOuChoisirCouleurs();
                 // Initialisation des grilles
                 Console.WriteLine("Entrez la taille de la grille :");
                 int lignes, colonnes;
@@ -53,6 +93,8 @@ namespace Client
                 Console.Clear();
                 maGrille = new GrilleBattle(lignes, colonnes);
                 grilleAttaque = new GrilleBattle(lignes, colonnes);
+                maGrille.Couleurs = couleurs;
+                grilleAttaque.Couleurs = couleurs;
 
                 gagner = false;
 
@@ -83,6 +125,7 @@ namespace Client
                 grilleAttaque.PlacerBateau(coordonneeAdversaire, out error);
 
                 Console.Clear();
+                // Boucle de jeu jusqu'à ce qu'un joueur gagne
                 while (!gagner)
                 {
                     PrintGrilles();
@@ -183,6 +226,7 @@ namespace Client
             }
         }
 
+        // Méthode pour afficher les deux grilles
         public void PrintGrilles()
         {
             Console.Clear();

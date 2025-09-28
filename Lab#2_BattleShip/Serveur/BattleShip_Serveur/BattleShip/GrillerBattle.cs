@@ -30,6 +30,7 @@ namespace BattleShip
                     emplacement[x, y] = '-';
         }
 
+        //Méthode pour convertir les coordonnées
         public bool ConvertirCoord(string coord, out int x, out int y, out string e)
         {
             x = -1;
@@ -66,6 +67,7 @@ namespace BattleShip
             return true;
         }
 
+        // Méthode pour placer un bateau
         public bool PlacerBateau(string coord, out string e)
         {
             if (string.IsNullOrWhiteSpace(coord))
@@ -106,6 +108,7 @@ namespace BattleShip
             return true;
         }
 
+        // Méthode pour vérifier si deux coordonnées sont adjacentes
         public bool SontAdjacentes(int x1, int y1, int x2, int y2)
         {
             if (x1 == x2 && (y1 == y2 + 1 || y1 == y2 - 1))
@@ -115,6 +118,7 @@ namespace BattleShip
             return false;
         }
 
+        // Méthode pour tirer 
         public bool Tirer(string coord, out string e, out bool touche)
         {
             touche = false;
@@ -137,6 +141,7 @@ namespace BattleShip
             return true;
         }
 
+        // Méthode pour vérifier si le bateau adverse est mort
         public bool bateauAdversaireMort()
         {
             int count = 0;
@@ -151,6 +156,7 @@ namespace BattleShip
             return count >= 2;
         }
 
+        // Méthode pour vérifier si le bateau est toujours vivant
         public bool ToujoursVivant()
         {
             for (int i = 0; i < lignes; i++)
@@ -164,6 +170,7 @@ namespace BattleShip
             return false;
         }
 
+        // Méthode pour mettre à jour la grille après un tir
         public void MettreAJourGrille(string coord)
         {
             string e;
@@ -175,6 +182,7 @@ namespace BattleShip
                 emplacementBateau[x, y] = 'X';
         }
 
+        // Méthode pour afficher la grille de bateau
         public void AfficherMaGrilleBateau()
         {
             Console.Write("    ");
@@ -223,6 +231,7 @@ namespace BattleShip
             }
         }
 
+        // Méthode pour afficher la grille de tir
         public void AfficherGrilleTir()
         {
             Console.Write("    ");

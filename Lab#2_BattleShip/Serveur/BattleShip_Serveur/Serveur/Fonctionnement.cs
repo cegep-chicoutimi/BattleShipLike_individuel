@@ -23,6 +23,7 @@ namespace Serveur
                 rejouer = true;
                 while (rejouer)
                 {
+                    // Réception de la taille de la grille
                     string tailleGrille = deSe.Deserialize(communicationServeur.ReceptionMessage(out reponse));
                     string[] tailles = tailleGrille.Split(',');
                     int lignes = int.Parse(tailles[0]);
@@ -133,12 +134,14 @@ namespace Serveur
                     {
                         rejouer = false;
                         Console.Clear();
+                        communicationServeur.FermerConnexion();
                         communicationServeur.StartListening();
                     }
                 }
             } while (true);
         }
 
+        // Méthode pour afficher les grilles
         public void PrintGrilles()
         {
             Console.Clear();
